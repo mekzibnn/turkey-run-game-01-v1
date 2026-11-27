@@ -51,17 +51,20 @@ export function drawBackground(ctx, stage, scrollX, distance) {
   ctx.arc(1120, 96, 34, 0, Math.PI * 2);
   ctx.fill();
 
-  // Far hills.
-  ctx.fillStyle = stage.hillFar;
-  ctx.beginPath();
-  ctx.moveTo(0, CONFIG.groundY);
-  for (let x = 0; x <= W; x += 40) {
-    const y = CONFIG.groundY - 120 - Math.sin((x + scrollX * 0.3) / 260) * 46;
-    ctx.lineTo(x, y);
+  // Far hills — skipped in the kitchen, where dirt mounds would read wrong
+  // against the tiled wall; the kitchen keeps a plain wall instead.
+  if (stage.name !== "KITCHEN") {
+    ctx.fillStyle = stage.hillFar;
+    ctx.beginPath();
+    ctx.moveTo(0, CONFIG.groundY);
+    for (let x = 0; x <= W; x += 40) {
+      const y = CONFIG.groundY - 120 - Math.sin((x + scrollX * 0.3) / 260) * 46;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, CONFIG.groundY);
+    ctx.closePath();
+    ctx.fill();
   }
-  ctx.lineTo(W, CONFIG.groundY);
-  ctx.closePath();
-  ctx.fill();
 
   if (stage.name === "FARMYARD") {
     // Red barn on the horizon.
@@ -117,23 +120,40 @@ export function drawBackground(ctx, stage, scrollX, distance) {
     ctx.fillRect(74, 164, 152, 102);
   }
 
-  // Near hills / bushes.
-  ctx.fillStyle = stage.hillNear;
-  ctx.beginPath();
-  ctx.moveTo(0, CONFIG.groundY);
-  for (let x = 0; x <= W; x += 40) {
-    const y = CONFIG.groundY - 46 - Math.sin((x + scrollX * 0.7) / 190 + 2) * 22;
-    ctx.lineTo(x, y);
+  // Near hills / bushes — also skipped in the kitchen.
+  if (stage.name !== "KITCHEN") {
+    ctx.fillStyle = stage.hillNear;
+    ctx.beginPath();
+    ctx.moveTo(0, CONFIG.groundY);
+    for (let x = 0; x <= W; x += 40) {
+      const y = CONFIG.groundY - 46 - Math.sin((x + scrollX * 0.7) / 190 + 2) * 22;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, CONFIG.groundY);
+    ctx.closePath();
+    ctx.fill();
   }
-  ctx.lineTo(W, CONFIG.groundY);
-  ctx.closePath();
-  ctx.fill();
 
   // Ground.
-  ctx.fillStyle = stage.groundTop;
-  ctx.fillRect(0, CONFIG.groundY, W, 14);
-  ctx.fillStyle = stage.ground;
-  ctx.fillRect(0, CONFIG.groundY + 14, W, H - CONFIG.groundY - 14);
+  if (stage.name === "KITCHEN") {
+    // Kitchen floor: checkerboard tiles with a dark baseboard, no dirt.
+    ctx.fillStyle = "#d9b380";
+    ctx.fillRect(0, CONFIG.groundY, W, H - CONFIG.groundY);
+    ctx.fillStyle = "#c09054";
+    const ts = 40;
+    for (let ty = 0; ty * ts < H - CONFIG.groundY; ty++) {
+      for (let tx = (ty % 2) * ts; tx < W; tx += ts * 2) {
+        ctx.fillRect(tx, CONFIG.groundY + ty * ts, ts, ts);
+      }
+    }
+    ctx.fillStyle = "#8a5a24";
+    ctx.fillRect(0, CONFIG.groundY, W, 10);
+  } else {
+    ctx.fillStyle = stage.groundTop;
+    ctx.fillRect(0, CONFIG.groundY, W, 14);
+    ctx.fillStyle = stage.ground;
+    ctx.fillRect(0, CONFIG.groundY + 14, W, H - CONFIG.groundY - 14);
+  }
   // Speed lines on the ground.
   ctx.fillStyle = "rgba(255,255,255,0.25)";
   for (let i = 0; i < 10; i++) {
@@ -270,7 +290,7 @@ export function drawFarmer(ctx, x, y, gap, runPhase) {
   ctx.beginPath();
   ctx.arc(14, -130, 3, 0, Math.PI * 2);
   ctx.fill();
-  if (gap < 90) text(ctx, "GOTCHA!", 10, -184, 24, "#fff", "center");
+  if (gap < 90) outlineText(ctx, "GOTCHA!", 10, -184, 24, "#fff", "#7c241a", "center");
   ctx.restore();
 }
 
@@ -313,7 +333,7 @@ export function drawObstacle(ctx, o) {
       ctx.arc(o.x + 22 + i * 26, o.y - o.h - 10 - (i % 2) * 8, 7, 0, Math.PI * 2);
       ctx.fill();
     }
-    text(ctx, "HOT!", o.x + o.w / 2, o.y - o.h - 26, 20, "#fff", "center");
+    outlineText(ctx, "HOT!", o.x + o.w / 2, o.y - o.h - 26, 20, "#fff", "#7c241a", "center");
   } else if (o.kind === "knife") {
     const sway = Math.sin(o.swing) * 46;
     const bx = o.x + sway;
@@ -359,7 +379,7 @@ export function drawObstacle(ctx, o) {
     ctx.beginPath();
     ctx.ellipse(o.x + o.w / 2, 382, 58, 26, 0, Math.PI, Math.PI * 2);
     ctx.fill();
-    text(ctx, "SLIDE!", o.x + o.w / 2, 340, 20, "#fff", "center");
+    outlineText(ctx, "SLIDE!", o.x + o.w / 2, 340, 20, "#fff", "#7c241a", "center");
   }
 }
 
@@ -497,7 +517,7 @@ export function drawEnd(ctx, g) {
   rr(ctx, W / 2 - 170, 430, 340, 72, 16);
   ctx.fill();
   outlineText(ctx, "↻  RUN AGAIN", W / 2, 480, 34, "#fff", "#7c241a");
-  text(ctx, "Press R or click the button to run again", W / 2, 556, 20, "#fff", "center");
+  outlineText(ctx, "Press R or click the button to run again", W / 2, 556, 20, "#fff", "#7c241a", "center");
 }
 
 export function drawPaused(ctx) {

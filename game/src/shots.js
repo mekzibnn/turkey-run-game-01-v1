@@ -24,11 +24,13 @@ export function stageShot(shotMode, g, world) {
     g.lives = 2;
     g.farmerGap = 42;
     g.runPhase = 1.2;
-    g.turkey = { y: CONFIG.groundY - 130, vy: 0, jumps: 1, sliding: 0, onGround: false };
+    g.turkey = { y: CONFIG.groundY - 180, vy: 0, jumps: 1, sliding: 0, onGround: false };
     world.reset();
     world.scrollX = 900;
     world.obstacles = [
-      { kind: "oven", x: 430, y: CONFIG.groundY, w: 96, h: 148, swing: 0 },
+      // Oven centred under the turkey (turkeyX 260, oven w 96 -> x 212),
+      // so the turkey is visibly clearing it mid-jump.
+      { kind: "oven", x: 212, y: CONFIG.groundY, w: 96, h: 148, swing: 0 },
       { kind: "knife", x: 760, y: 0, w: 54, h: 150, swing: 0.5, ropeY: 150 },
       { kind: "fence", x: 1060, y: CONFIG.groundY, w: 56, h: 96, swing: 0 },
     ];
