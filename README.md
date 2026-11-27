@@ -42,7 +42,9 @@ Thanksgiving dinner.
 
 Vanilla Canvas 2D, no engine and no external files: all art is drawn
 procedurally in `game/src/render.js` and all sound is synthesized with
-WebAudio in `game/src/audio.js`. The game runs from static files under
-`game/` with zero network requests.
+WebAudio in `game/src/audio.js`. The display font is Luckiest Guy
+(SIL Open Font License 1.1), vendored offline in `game/fonts/` and loaded
+via a local `@font-face` — no Google Fonts link. The game runs from static
+files under `game/` with zero network requests.
 
 Play locally: `node serve.ts`, then open http://localhost:8080.

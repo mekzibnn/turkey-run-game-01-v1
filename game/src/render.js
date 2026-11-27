@@ -12,16 +12,23 @@ function rr(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+// Game font: Luckiest Guy for display sizes, system sans for tiny text.
+function displayFont(size, weight) {
+  return size >= 24
+    ? `${weight} ${size}px "Luckiest Guy", "Trebuchet MS", Verdana, sans-serif`
+    : `${weight} ${size}px "Trebuchet MS", Verdana, sans-serif`;
+}
+
 function text(ctx, s, x, y, size, color, align = "left", weight = "800") {
   ctx.fillStyle = color;
-  ctx.font = `${weight} ${size}px "Trebuchet MS", Verdana, sans-serif`;
+  ctx.font = displayFont(size, weight);
   ctx.textAlign = align;
   ctx.textBaseline = "alphabetic";
   ctx.fillText(s, x, y);
 }
 
 function outlineText(ctx, s, x, y, size, color, stroke, align = "center") {
-  ctx.font = `900 ${size}px "Trebuchet MS", Verdana, sans-serif`;
+  ctx.font = displayFont(size, "900");
   ctx.textAlign = align;
   ctx.textBaseline = "alphabetic";
   ctx.lineWidth = Math.max(3, size / 9);
@@ -165,69 +172,162 @@ export function drawBackground(ctx, stage, scrollX, distance) {
 // --- characters ------------------------------------------------------------
 export function drawTurkey(ctx, x, y, opts = {}) {
   // y = feet position. opts: sliding, runPhase, scared
+  // Redrawn from the running-turkey references: fanned banded tail,
+  // big expressive eye, open smiling beak with tongue, red snood +
+  // wattle, plump body with tan belly, orange legs in red sneakers.
   const sliding = !!opts.sliding;
   const ph = opts.runPhase || 0;
   const legSwing = Math.sin(ph) * 10;
   ctx.save();
   ctx.translate(x, y);
   if (sliding) ctx.scale(1.25, 0.62);
-  // Legs.
+  // Legs with red sneakers (white soles, lace dots).
+  const feet = [
+    { fx: -6 + legSwing, fy: 0 },
+    { fx: 8 - legSwing, fy: 0 },
+  ];
   ctx.strokeStyle = "#e8912d";
   ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.moveTo(-6, -34);
-  ctx.lineTo(-6 + legSwing, 0);
-  ctx.moveTo(8, -34);
-  ctx.lineTo(8 - legSwing, 0);
-  ctx.stroke();
-  // Body — big brown oval.
+  ctx.lineCap = "round";
+  for (const f of feet) {
+    ctx.beginPath();
+    ctx.moveTo(f.fx - 2, -34);
+    ctx.lineTo(f.fx, -8);
+    ctx.stroke();
+  }
+  for (const f of feet) {
+    ctx.fillStyle = "#c0392b";
+    rr(ctx, f.fx - 8, -10, 22, 10, 5);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(f.fx - 8, -3, 22, 3);
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(f.fx + 2, -7, 1.6, 0, Math.PI * 2);
+    ctx.arc(f.fx + 8, -7, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Tail feathers — fanned, 7 feathers, each banded brown / red / tan.
+  for (let i = 0; i < 7; i++) {
+    ctx.save();
+    ctx.translate(-32, -70);
+    ctx.rotate(-1.05 + i * 0.26);
+    ctx.fillStyle = "#8a5a24";
+    ctx.beginPath();
+    ctx.ellipse(-28, 0, 32, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#c0392b";
+    ctx.beginPath();
+    ctx.ellipse(-40, 0, 16, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#e8c88a";
+    ctx.beginPath();
+    ctx.ellipse(-52, 0, 9, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  // Body — plump brown oval with dark outline and tan belly.
   ctx.fillStyle = "#8a5a24";
   ctx.beginPath();
   ctx.ellipse(0, -58, 46, 38, 0, 0, Math.PI * 2);
   ctx.fill();
-  // Wing.
+  ctx.strokeStyle = "#5d3410";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = "#d9a441";
+  ctx.beginPath();
+  ctx.ellipse(6, -44, 30, 20, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Belly scallops.
+  ctx.strokeStyle = "#b97f2e";
+  ctx.lineWidth = 2;
+  for (let i = -1; i <= 1; i++) {
+    ctx.beginPath();
+    ctx.arc(6 + i * 14, -44, 7, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+  }
+  // Wing — layered, pumping with the run phase.
+  ctx.save();
+  ctx.translate(-6, -62);
+  ctx.rotate(Math.sin(ph) * 0.14 - 0.3);
   ctx.fillStyle = "#6e4519";
   ctx.beginPath();
-  ctx.ellipse(-8, -56, 26, 20, -0.4, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, 28, 20, 0, 0, Math.PI * 2);
   ctx.fill();
-  // Tail feathers — fanned, red/orange/brown.
-  const tailColors = ["#c0392b", "#e67e22", "#a34d1f", "#d9a441", "#8a5a24"];
-  for (let i = 0; i < 5; i++) {
-    ctx.save();
-    ctx.translate(-34, -72);
-    ctx.rotate(-0.7 + i * 0.35);
-    ctx.fillStyle = tailColors[i];
+  ctx.strokeStyle = "#5d3410";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = "#d9a441";
+  for (let i = 0; i < 3; i++) {
     ctx.beginPath();
-    ctx.ellipse(-26, 0, 30, 11, 0, 0, Math.PI * 2);
+    ctx.ellipse(-14 + i * 10, 8, 7, 5, -0.4, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
   }
-  // Neck + head.
+  ctx.restore();
+  // Neck with feather scallops.
   ctx.fillStyle = "#a34d1f";
   ctx.fillRect(28, -108, 14, 52);
+  ctx.strokeStyle = "#7c3410";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(35, -88, 7, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.stroke();
+  // Head.
   ctx.fillStyle = "#c0392b";
   ctx.beginPath();
   ctx.arc(38, -112, 17, 0, Math.PI * 2);
   ctx.fill();
-  // Beak + wattle + eye.
-  ctx.fillStyle = "#f7b731";
-  ctx.beginPath();
-  ctx.moveTo(52, -116);
-  ctx.lineTo(70, -108);
-  ctx.lineTo(52, -102);
-  ctx.closePath();
-  ctx.fill();
+  ctx.strokeStyle = "#7c241a";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  // Snood — red droop from the beak down the neck.
   ctx.fillStyle = "#e74c3c";
   ctx.beginPath();
-  ctx.ellipse(44, -96, 5, 9, 0.3, 0, Math.PI * 2);
+  ctx.moveTo(50, -122);
+  ctx.quadraticCurveTo(58, -104, 48, -92);
+  ctx.quadraticCurveTo(44, -104, 46, -120);
+  ctx.closePath();
   ctx.fill();
+  // Open smiling beak: yellow upper, orange lower, pink tongue.
+  ctx.fillStyle = "#7c241a";
+  ctx.beginPath();
+  ctx.ellipse(58, -108, 10, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#f7b731";
+  ctx.beginPath();
+  ctx.moveTo(50, -120);
+  ctx.lineTo(72, -110);
+  ctx.lineTo(50, -104);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#e8912d";
+  ctx.beginPath();
+  ctx.moveTo(52, -104);
+  ctx.lineTo(68, -104);
+  ctx.lineTo(54, -96);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#ff8fa3";
+  ctx.beginPath();
+  ctx.ellipse(59, -104, 5, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Wattle under the beak.
+  ctx.fillStyle = "#e74c3c";
+  ctx.beginPath();
+  ctx.ellipse(46, -94, 5, 9, 0.3, 0, Math.PI * 2);
+  ctx.fill();
+  // Big expressive eye with highlight.
   ctx.fillStyle = "#fff";
   ctx.beginPath();
-  ctx.arc(42, -118, 6, 0, Math.PI * 2);
+  ctx.arc(42, -118, 7, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = "#1a1a1a";
   ctx.beginPath();
-  ctx.arc(44, -118, 3, 0, Math.PI * 2);
+  ctx.arc(44, -118, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath();
+  ctx.arc(45.5, -119.5, 1.5, 0, Math.PI * 2);
   ctx.fill();
   if (opts.scared) {
     text(ctx, "!", 66, -138, 30, "#fff", "center");
@@ -237,59 +337,187 @@ export function drawTurkey(ctx, x, y, opts = {}) {
 
 export function drawFarmer(ctx, x, y, gap, runPhase) {
   // y = feet. The farmer lumbers in from the left, arm outstretched.
+  // Redrawn from the farmer references: frayed straw hat with red band,
+  // handlebar mustache + goatee, green plaid shirt, blue denim overalls
+  // with straps, buttons and a stitched pocket, gray work boots, big grin.
   const legSwing = Math.sin(runPhase) * 12;
   ctx.save();
   ctx.translate(x, y);
-  // Legs — blue overalls.
-  ctx.strokeStyle = "#2c4a7c";
-  ctx.lineWidth = 9;
-  ctx.beginPath();
-  ctx.moveTo(-4, -52);
-  ctx.lineTo(-4 + legSwing, 0);
-  ctx.moveTo(10, -52);
-  ctx.lineTo(10 - legSwing, 0);
-  ctx.stroke();
-  // Body — red plaid shirt.
-  ctx.fillStyle = "#b03a2e";
-  rr(ctx, -16, -108, 46, 60, 10);
+  // Work boots.
+  ctx.fillStyle = "#6b7280";
+  rr(ctx, -14 + legSwing, -10, 24, 10, 4);
+  ctx.fill();
+  rr(ctx, 2 - legSwing, -10, 24, 10, 4);
+  ctx.fill();
+  // Legs — blue overalls with a red knee patch.
+  ctx.fillStyle = "#2c4a7c";
+  ctx.fillRect(-12, -56, 14, 48);
+  ctx.fillRect(4, -56, 14, 48);
+  ctx.strokeStyle = "#1e3357";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-12, -56, 14, 48);
+  ctx.strokeRect(4, -56, 14, 48);
+  ctx.fillStyle = "#c0392b";
+  rr(ctx, 6, -38, 12, 10, 2);
   ctx.fill();
   ctx.strokeStyle = "#7c241a";
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(-16, -88);
-  ctx.lineTo(30, -88);
-  ctx.moveTo(-16, -68);
-  ctx.lineTo(30, -68);
+  ctx.moveTo(8, -36);
+  ctx.lineTo(16, -36);
+  ctx.moveTo(8, -31);
+  ctx.lineTo(16, -31);
   ctx.stroke();
-  // Reaching arm toward the turkey.
+  // Body — green plaid shirt.
+  ctx.fillStyle = "#2e7d32";
+  rr(ctx, -18, -110, 50, 58, 10);
+  ctx.fill();
+  ctx.strokeStyle = "#1b5e20";
+  ctx.lineWidth = 2;
+  for (const px of [-4, 10, 24]) {
+    ctx.beginPath();
+    ctx.moveTo(px, -108);
+    ctx.lineTo(px, -54);
+    ctx.stroke();
+  }
+  for (const py of [-92, -72]) {
+    ctx.beginPath();
+    ctx.moveTo(-16, py);
+    ctx.lineTo(30, py);
+    ctx.stroke();
+  }
+  // Overalls bib: straps, red buttons, stitched chest pocket.
+  ctx.fillStyle = "#2c4a7c";
+  ctx.fillRect(-8, -128, 8, 22);
+  ctx.fillRect(16, -128, 8, 22);
+  rr(ctx, -12, -110, 38, 34, 6);
+  ctx.fill();
+  ctx.fillStyle = "#c0392b";
+  ctx.beginPath();
+  ctx.arc(-3, -102, 3.5, 0, Math.PI * 2);
+  ctx.arc(21, -102, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#dfe6ea";
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([3, 3]);
+  ctx.strokeRect(-5, -92, 24, 14);
+  ctx.setLineDash([]);
+  // Reaching arm toward the turkey — green sleeve, skin forearm, open hand.
+  ctx.strokeStyle = "#2e7d32";
+  ctx.lineWidth = 12;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(26, -96);
+  ctx.lineTo(40, -100);
+  ctx.stroke();
   ctx.strokeStyle = "#e8b88a";
   ctx.lineWidth = 8;
   ctx.beginPath();
-  ctx.moveTo(26, -96);
+  ctx.moveTo(40, -100);
   ctx.lineTo(58 + Math.sin(runPhase * 2) * 4, -104);
   ctx.stroke();
   ctx.fillStyle = "#e8b88a";
   ctx.beginPath();
   ctx.arc(60 + Math.sin(runPhase * 2) * 4, -104, 7, 0, Math.PI * 2);
   ctx.fill();
-  // Head + straw hat + beard.
+  ctx.strokeStyle = "#c98d5f";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(64 + Math.sin(runPhase * 2) * 4, -108);
+  ctx.lineTo(70 + Math.sin(runPhase * 2) * 4, -106);
+  ctx.moveTo(64 + Math.sin(runPhase * 2) * 4, -104);
+  ctx.lineTo(70 + Math.sin(runPhase * 2) * 4, -102);
+  ctx.stroke();
+  // Head.
   ctx.fillStyle = "#e8b88a";
   ctx.beginPath();
   ctx.arc(8, -126, 17, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = "#c98d5f";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  // Ears.
+  ctx.fillStyle = "#e8b88a";
+  ctx.beginPath();
+  ctx.arc(-8, -126, 4, 0, Math.PI * 2);
+  ctx.arc(24, -126, 4, 0, Math.PI * 2);
+  ctx.fill();
+  // Big eyes with highlights + eyebrows.
+  for (const ex of [1, 15]) {
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(ex, -131, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#1a1a1a";
+    ctx.beginPath();
+    ctx.arc(ex + 1, -131, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(ex + 2, -132, 1.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = "#6e4519";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(-3, -140);
+  ctx.quadraticCurveTo(1, -143, 5, -140);
+  ctx.moveTo(11, -140);
+  ctx.quadraticCurveTo(15, -143, 19, -140);
+  ctx.stroke();
+  // Handlebar mustache + broad grin + goatee.
+  ctx.strokeStyle = "#6e4519";
+  ctx.lineWidth = 4;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(8, -118);
+  ctx.quadraticCurveTo(2, -114, -2, -118);
+  ctx.moveTo(8, -118);
+  ctx.quadraticCurveTo(14, -114, 18, -118);
+  ctx.stroke();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath();
+  ctx.ellipse(8, -112, 8, 4.5, 0, 0, Math.PI);
+  ctx.fill();
+  ctx.strokeStyle = "#7c241a";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(8, -112, 8, 4.5, 0, 0, Math.PI);
+  ctx.stroke();
+  ctx.fillStyle = "#6e4519";
+  ctx.beginPath();
+  ctx.ellipse(8, -106, 6, 4, 0, 0, Math.PI);
+  ctx.fill();
+  // Straw hat: wide frayed brim, crown with red band, straw texture.
   ctx.fillStyle = "#f7d774";
   ctx.beginPath();
-  ctx.ellipse(8, -140, 30, 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(8, -140, 34, 9, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillRect(-8, -164, 32, 12);
-  ctx.fillStyle = "#8a5a24";
+  ctx.strokeStyle = "#c99a2e";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = "#f7d774";
+  for (const fx of [-24, -18, 34, 40]) {
+    ctx.beginPath();
+    ctx.moveTo(fx, -140);
+    ctx.lineTo(fx + 4, -134);
+    ctx.lineTo(fx + 8, -140);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.fillStyle = "#e8c04a";
+  rr(ctx, -10, -166, 36, 18, 7);
+  ctx.fill();
+  ctx.strokeStyle = "#c99a2e";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = "#c0392b";
+  ctx.fillRect(-10, -154, 36, 7);
+  ctx.strokeStyle = "#c99a2e";
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.arc(8, -112, 11, 0, Math.PI);
-  ctx.fill();
-  ctx.fillStyle = "#1a1a1a";
-  ctx.beginPath();
-  ctx.arc(14, -130, 3, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.arc(8, -162, 10, 0.2 * Math.PI, 0.8 * Math.PI);
+  ctx.stroke();
   if (gap < 90) outlineText(ctx, "GOTCHA!", 10, -184, 24, "#fff", "#7c241a", "center");
   ctx.restore();
 }
@@ -388,25 +616,56 @@ export function drawPickup(ctx, p, t) {
   ctx.save();
   ctx.translate(p.x, p.y + bobY);
   if (p.kind === "corn") {
+    // Cob: yellow kernels in visible rows, golden husks fanning at the
+    // base, a few silk strands at the top.
     ctx.fillStyle = "#f7b731";
     ctx.beginPath();
-    ctx.ellipse(0, 0, 13, 22, 0.25, 0, Math.PI * 2);
+    ctx.ellipse(0, -4, 14, 24, 0.2, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = "#c98d1e";
+    ctx.lineWidth = 1.5;
+    const kernelColors = ["#ffd23f", "#f7b731", "#e8a020"];
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 3; c++) {
+        ctx.fillStyle = kernelColors[(r + c) % 3];
+        ctx.beginPath();
+        ctx.arc(-7 + c * 7, -22 + r * 8, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    // Husks fanning at the base.
     ctx.fillStyle = "#27ae60";
     ctx.beginPath();
-    ctx.moveTo(-10, 14);
-    ctx.lineTo(0, 30);
-    ctx.lineTo(10, 14);
+    ctx.moveTo(-12, 12);
+    ctx.quadraticCurveTo(-22, 26, -8, 30);
+    ctx.quadraticCurveTo(-6, 18, -12, 12);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = "#e8912d";
-    for (let i = -1; i <= 1; i++) {
-      ctx.fillRect(i * 7 - 2, -14, 4, 26);
-    }
+    ctx.fillStyle = "#f7d774";
+    ctx.beginPath();
+    ctx.moveTo(12, 12);
+    ctx.quadraticCurveTo(24, 24, 10, 30);
+    ctx.quadraticCurveTo(8, 18, 12, 12);
+    ctx.closePath();
+    ctx.fill();
+    // Silk strands.
+    ctx.strokeStyle = "#f7d774";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-4, -26);
+    ctx.quadraticCurveTo(-8, -34, -4, -38);
+    ctx.moveTo(4, -26);
+    ctx.quadraticCurveTo(8, -34, 4, -38);
+    ctx.stroke();
   } else if (p.kind === "feather") {
     ctx.fillStyle = "#f7d774";
     ctx.beginPath();
     ctx.ellipse(0, 0, 10, 26, 0.5, 0, Math.PI * 2);
+    ctx.fill();
+    // Shine along the vane.
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.beginPath();
+    ctx.ellipse(-3, -6, 3, 16, 0.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "#d9a441";
     ctx.lineWidth = 2;
@@ -414,13 +673,39 @@ export function drawPickup(ctx, p, t) {
     ctx.moveTo(0, -24);
     ctx.lineTo(-6, 24);
     ctx.stroke();
+    // Sparkle.
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(8, -18, 2.5, 0, Math.PI * 2);
+    ctx.fill();
   } else if (p.kind === "pumpkin") {
+    // Ribbed orange pumpkin: curved stem, small leaf, highlight.
     ctx.fillStyle = "#e67e22";
     ctx.beginPath();
     ctx.ellipse(0, 6, 24, 18, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = "#c85a10";
+    ctx.lineWidth = 2.5;
+    for (const rx of [-12, 0, 12]) {
+      ctx.beginPath();
+      ctx.ellipse(rx, 6, 7, 17, 0, -0.5 * Math.PI, 0.5 * Math.PI);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "#27ae60";
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.quadraticCurveTo(4, -18, 10, -18);
+    ctx.stroke();
     ctx.fillStyle = "#27ae60";
-    ctx.fillRect(-3, -18, 6, 12);
+    ctx.beginPath();
+    ctx.ellipse(14, -14, 8, 4, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.35)";
+    ctx.beginPath();
+    ctx.ellipse(-10, -2, 5, 8, -0.4, 0, Math.PI * 2);
+    ctx.fill();
   }
   ctx.restore();
 }

@@ -28,9 +28,10 @@ export function stageShot(shotMode, g, world) {
     world.reset();
     world.scrollX = 900;
     world.obstacles = [
-      // Oven centred under the turkey (turkeyX 260, oven w 96 -> x 212),
-      // so the turkey is visibly clearing it mid-jump.
-      { kind: "oven", x: 212, y: CONFIG.groundY, w: 96, h: 148, swing: 0 },
+      // Oven just left of the turkey (turkeyX 260, oven w 96 -> x 182):
+      // the turkey is visibly clearing its right half, and the oven's
+      // HOT! label stays clear of the turkey's sneakers.
+      { kind: "oven", x: 182, y: CONFIG.groundY, w: 96, h: 148, swing: 0 },
       { kind: "knife", x: 760, y: 0, w: 54, h: 150, swing: 0.5, ropeY: 150 },
       { kind: "fence", x: 1060, y: CONFIG.groundY, w: 56, h: 96, swing: 0 },
     ];

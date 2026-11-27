@@ -1,4 +1,11 @@
 /* style.css — the page around the Turkey Run canvas. */
+@font-face {
+  font-family: "Luckiest Guy";
+  src: url("fonts/LuckiestGuy.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: #2b1a0c; }
 body {

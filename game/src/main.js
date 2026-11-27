@@ -218,19 +218,35 @@ function render() {
 }
 
 // --- boot -------------------------------------------------------------------
+// Wait for the vendored Luckiest Guy font before the first draw, so the
+// title, HUD and buttons render in the game font — including the staged
+// screenshots, which render once and never re-draw.
 // Staged screenshots are built by shots.js; a staged frame renders once
 // and no game loop runs, so the screenshot is deterministic.
-if (stageShot(shotMode, g, world)) {
-  render();
-} else {
-  input.setClickZones([{ x: 480, y: 480, w: 320, h: 72, action: () => startRun() }]);
-  let last = performance.now();
-  function loop(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    update(dt);
+async function boot() {
+  try {
+    await Promise.all([
+      document.fonts.load('96px "Luckiest Guy"'),
+      document.fonts.load('32px "Luckiest Guy"'),
+      document.fonts.load('20px "Luckiest Guy"'),
+    ]);
+    await document.fonts.ready;
+  } catch (e) {
+    // Fall back to system sans; the game still plays.
+  }
+  if (stageShot(shotMode, g, world)) {
     render();
+  } else {
+    input.setClickZones([{ x: 480, y: 480, w: 320, h: 72, action: () => startRun() }]);
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
     requestAnimationFrame(loop);
   }
-  requestAnimationFrame(loop);
 }
+boot();
