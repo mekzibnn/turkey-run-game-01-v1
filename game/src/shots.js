@@ -11,6 +11,7 @@ export function stageShot(shotMode, g, world) {
     g.state = "title";
     g.best = 1840;
     g.distance = 0;
+    world.scrollX = 2600; // pushes the horizon barn off-frame
     return true;
   }
   if (shotMode === "play") {

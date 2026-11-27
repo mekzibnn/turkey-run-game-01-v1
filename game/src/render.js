@@ -115,10 +115,6 @@ export function drawBackground(ctx, stage, scrollX, distance) {
     ctx.fillRect(60, 150, 180, 130);
     ctx.fillStyle = "#bfe3f0";
     ctx.fillRect(74, 164, 152, 102);
-    ctx.fillStyle = "#fff";
-    ctx.font = "900 22px 'Trebuchet MS', sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("KITCHEN", 150, 300);
   }
 
   // Near hills / bushes.
@@ -466,8 +462,8 @@ export function drawTitle(ctx, g) {
   const W = CONFIG.canvasWidth;
   outlineText(ctx, "TURKEY RUN", W / 2, 150, 96, "#ffe9a8", "#7c241a");
   outlineText(ctx, "Escape Thanksgiving Dinner!", W / 2, 205, 34, "#fff", "#7c241a");
-  text(ctx, "The farmer is coming. The oven is hot. The knife is sharp.", W / 2, 250, 22, "#fff", "center");
-  text(ctx, "RUN, JUMP, SLIDE — AND DON'T BECOME DINNER.", W / 2, 282, 22, "#ffe9a8", "center");
+  text(ctx, "The farmer is coming. The oven is hot. The knife is sharp.", W / 2, 250, 22, "#6b3410", "center");
+  text(ctx, "RUN, JUMP, SLIDE — AND DON'T BECOME DINNER.", W / 2, 282, 22, "#6b3410", "center");
   // Start button.
   ctx.fillStyle = "#c0392b";
   rr(ctx, W / 2 - 160, 480, 320, 72, 16);
@@ -484,12 +480,16 @@ export function drawTitle(ctx, g) {
 
 export function drawEnd(ctx, g) {
   const W = CONFIG.canvasWidth;
+  // Dark panel so the end text reads on any stage background.
+  ctx.fillStyle = "rgba(30, 18, 6, 0.72)";
+  rr(ctx, W / 2 - 400, 150, 800, 250, 16);
+  ctx.fill();
   if (g.endKind === "escaped") {
     outlineText(ctx, "YOU ESCAPED!", W / 2, 210, 84, "#ffe9a8", "#1e6b34");
-    text(ctx, "Free turkey! The woods are yours — no oven, no knife, no farmer.", W / 2, 262, 24, "#fff", "center");
+    text(ctx, "Free turkey! The woods are yours — no oven, no knife, no farmer.", W / 2, 262, 22, "#fff", "center");
   } else {
     outlineText(ctx, "CAUGHT!", W / 2, 210, 84, "#ffb3a7", "#7c241a");
-    text(ctx, "The farmer got you… Thanksgiving dinner is served. Run again!", W / 2, 262, 24, "#fff", "center");
+    text(ctx, "The farmer got you… Thanksgiving dinner is served. Run again!", W / 2, 262, 22, "#fff", "center");
   }
   text(ctx, `SCORE ${g.score}      DISTANCE ${Math.floor(g.distance)} m`, W / 2, 330, 30, "#fff", "center");
   text(ctx, `BEST ${g.best}`, W / 2, 372, 22, "#ffe9a8", "center");

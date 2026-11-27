@@ -192,10 +192,11 @@ function render() {
 
   if (g.state === "title") {
     // Title scene: turkey front and centre, farmer behind, oven + knife.
-    R.drawTurkey(ctx, 640, CONFIG.groundY, { runPhase: 0.6 });
-    R.drawFarmer(ctx, 470, CONFIG.groundY, 60, 0.6);
-    R.drawObstacle(ctx, { kind: "oven", x: 980, y: CONFIG.groundY, w: 96, h: 148 });
-    R.drawObstacle(ctx, { kind: "knife", x: 200, y: 0, w: 54, h: 150, swing: 0.4, ropeY: 150 });
+    // (world.scrollX is set by shots.js so the horizon barn stays off-frame.)
+    R.drawTurkey(ctx, 330, CONFIG.groundY, { runPhase: 0.6 });
+    R.drawFarmer(ctx, 150, CONFIG.groundY, 60, 0.6);
+    R.drawObstacle(ctx, { kind: "oven", x: 1010, y: CONFIG.groundY, w: 96, h: 148 });
+    R.drawObstacle(ctx, { kind: "knife", x: 1150, y: 0, w: 54, h: 150, swing: 0.4, ropeY: 150 });
     R.drawTitle(ctx, g);
     input.setClickZones([{ x: 480, y: 480, w: 320, h: 72, action: () => startRun() }]);
   } else {

@@ -1,5 +1,5 @@
 // serve.ts — tiny static server for local play-testing of Turkey Run.
-// Serves game/ at http://localhost:8080 . No dependencies, Node only.
+// Serves game/ on port 8080. No dependencies, Node only.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { join, extname, normalize } from "node:path";
